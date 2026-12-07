@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-dark text-white">
+        <h3 class="mb-0">Selección de Candidatos</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-info">
+
+            <strong>Solicitud:</strong> Apoyo en jornada comunitaria <br>
+            <strong>Categoría:</strong> Primeros Auxilios <br>
+            <strong>Voluntarios requeridos:</strong> 3
+
+        </div>
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-light">
+
+            <tr>
+                <th>Voluntario</th>
+                <th>Habilidad</th>
+                <th>Ubicación</th>
+                <th>Disponibilidad</th>
+                <th>Documentación</th>
+                <th>Acción</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr>
+
+                <td>Juan Pérez</td>
+
+                <td>
+                    Primeros Auxilios
+                </td>
+
+                <td>
+                    Quilicura
+                </td>
+
+                <td>
+                    Fines de semana
+                </td>
+
+                <td>
+                    <span class="badge bg-success">
+                        Validada
+                    </span>
+                </td>
+
+                <td>
+                    <button class="btn btn-success btn-sm">
+                        Seleccionar
+                    </button>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td>María González</td>
+
+                <td>
+                    Primeros Auxilios
+                </td>
+
+                <td>
+                    Santiago Centro
+                </td>
+
+                <td>
+                    Tarde
+                </td>
+
+                <td>
+                    <span class="badge bg-success">
+                        Validada
+                    </span>
+                </td>
+
+                <td>
+                    <button class="btn btn-success btn-sm">
+                        Seleccionar
+                    </button>
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

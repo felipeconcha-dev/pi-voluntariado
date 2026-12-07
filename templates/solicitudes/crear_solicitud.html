@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-success text-white">
+        <h3 class="mb-0">Crear Solicitud de Voluntariado</h3>
+    </div>
+
+    <div class="card-body">
+
+        <form>
+
+            <div class="mb-3">
+                <label class="form-label">Título *</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Ej: Apoyo en jornada comunitaria">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Categoría *</label>
+
+                <select class="form-select">
+                    <option>Seleccione una categoría</option>
+                    <option>Emergencias</option>
+                    <option>Primeros Auxilios</option>
+                    <option>Construcción</option>
+                    <option>Cuidado de Personas</option>
+                    <option>Recreación Comunitaria</option>
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Ubicación *</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Comuna o dirección de referencia">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Fecha de la actividad *</label>
+                <input
+                    type="date"
+                    class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Cantidad de voluntarios requeridos *
+                </label>
+
+                <input
+                    type="number"
+                    class="form-control"
+                    min="1"
+                    placeholder="Ingrese cantidad requerida">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Descripción *</label>
+
+                <textarea
+                    rows="5"
+                    class="form-control"
+                    placeholder="Describa la actividad o necesidad">
+                </textarea>
+
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">
+                    Fotografías o archivos de respaldo
+                </label>
+
+                <input
+                    type="file"
+                    class="form-control">
+            </div>
+
+            <button class="btn btn-success">
+                Crear Solicitud
+            </button>
+
+            <button class="btn btn-secondary">
+                Cancelar
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-secondary text-white">
+        <h3 class="mb-0">Registro de Asistencia</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-info">
+
+            <strong>Actividad:</strong> Apoyo en jornada comunitaria <br>
+            <strong>Fecha:</strong> 20-11-2026 <br>
+            <strong>Ubicación:</strong> Quilicura
+
+        </div>
+
+        <table class="table table-bordered">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Voluntario</th>
+                    <th>Estado</th>
+                    <th>Asistencia</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Juan Pérez</td>
+
+                    <td>
+                        <span class="badge bg-success">
+                            Confirmado
+                        </span>
+                    </td>
+
+                    <td>
+                        <input
+                            type="checkbox"
+                            class="form-check-input">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>María González</td>
+
+                    <td>
+                        <span class="badge bg-success">
+                            Confirmado
+                        </span>
+                    </td>
+
+                    <td>
+                        <input
+                            type="checkbox"
+                            class="form-check-input">
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <button class="btn btn-primary">
+            Guardar Asistencia
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}
