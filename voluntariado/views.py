@@ -1,10 +1,8 @@
-from django.http import HttpResponse
+from django.shortcuts import render
 
 
 def inicio(request):
-    return HttpResponse(
-        """
-        <h1>Sistema de Gestión de Voluntariado</h1>
-        <p>Inicio del sistema.</p>
-        """
+    return render(
+        request,
+        'inicio.html'
     )
