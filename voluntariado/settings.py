@@ -72,7 +72,6 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-print(os.getenv("MYSQL_DB"))
 
 DATABASES = {
     'default': {
@@ -129,3 +128,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Seguridad Usuarios
 AUTH_USER_MODEL = 'usuarios.Usuario'
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/login/'
