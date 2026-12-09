@@ -14,23 +14,28 @@
 
             <div class="card-body">
 
-                <form>
+                <form method="post">
+
+                    {% csrf_token %}
 
                     <div class="mb-3">
                         <label class="form-label">Nombre Completo *</label>
-                        <input type="text" class="form-control" placeholder="Ingrese nombre completo">
+                        {{ form.nombre_completo }}
+                        <!--<input type="text" class="form-control" placeholder="Ingrese nombre completo">-->
                     </div>
 
                     <div class="row">
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">RUT *</label>
-                            <input type="text" class="form-control" placeholder="12.345.678-9">
+                            {{ form.rut }}
+                            <!--<input type="text" class="form-control" placeholder="12.345.678-9">-->
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de Nacimiento *</label>
-                            <input type="date" class="form-control">
+                            {{ form.fecha_nacimiento }}
+                            <!--<input type="date" class="form-control">-->
                         </div>
 
                     </div>
@@ -39,12 +44,14 @@
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Correo Electrónico *</label>
-                            <input type="email" class="form-control" placeholder="correo@ejemplo.cl">
+                            {{ form.correo }}
+                            <!--<input type="email" class="form-control" placeholder="correo@ejemplo.cl">-->
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Teléfono *</label>
-                            <input type="text" class="form-control" placeholder="+56 9 1234 5678">
+                            {{ form.telefono }}
+                            <!--<input type="text" class="form-control" placeholder="+56 9 1234 5678">-->
                         </div>
 
                     </div>
@@ -53,26 +60,26 @@
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Zona Geográfica *</label>
-
-                            <select class="form-select">
+                            {{ form.zona_geografica }}
+                            <!--<select class="form-select">
                                 <option>Seleccione una zona</option>
                                 <option>Quilicura</option>
                                 <option>Santiago Centro</option>
                                 <option>Maipú</option>
                                 <option>Pudahuel</option>
-                            </select>
+                            </select>-->
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Disponibilidad *</label>
-
-                            <select class="form-select">
+                            {{ form.disponibilidad }}
+                            <!--<select class="form-select">
                                 <option>Seleccione disponibilidad</option>
                                 <option>Mañana</option>
                                 <option>Tarde</option>
                                 <option>Noche</option>
                                 <option>Fines de semana</option>
-                            </select>
+                            </select>-->
                         </div>
 
                     </div>
@@ -80,8 +87,8 @@
                     <div class="mb-3">
 
                         <label class="form-label">Habilidades Declaradas</label>
-
-                        <div class="form-check">
+                        {{ form.habilidades }}
+                        <!--<div class="form-check">
                             <input class="form-check-input" type="checkbox">
                             <label class="form-check-label">
                                 Primeros Auxilios
@@ -100,13 +107,13 @@
                             <label class="form-check-label">
                                 Apoyo Logístico
                             </label>
-                        </div>
+                        </div>-->
 
                     </div>
 
                     <div class="form-check mb-4">
-
-                        <input class="form-check-input" type="checkbox">
+                        {{ form.acepta_condiciones }}
+                        <!--<input class="form-check-input" type="checkbox">-->
 
                         <label class="form-check-label">
                             Acepto el tratamiento de mis datos personales y documentos.

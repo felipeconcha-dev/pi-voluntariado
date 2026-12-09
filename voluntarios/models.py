@@ -68,4 +68,4 @@ class VoluntarioHabilidad(models.Model):
     )
 
     def __str__(self):
-        return f"{self.voluntario} - {self.habilidad}"
+        return self.habilidad.nombre

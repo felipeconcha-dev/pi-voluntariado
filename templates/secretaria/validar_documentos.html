@@ -23,37 +23,75 @@
                 </tr>
             </thead>
 
-            <tbody>
+            {% for documento in documentos %}
 
-                <tr>
-                    <td>Juan Pérez</td>
-                    <td>Primeros Auxilios</td>
-                    <td>certificado.pdf</td>
-                    <td>31-12-2027</td>
+            <tr>
 
-                    <td>
-                        <span class="badge bg-warning">
-                            Pendiente
-                        </span>
-                    </td>
+                <td>
+                    {{ documento.voluntario_habilidad.voluntario }}
+                </td>
 
-                    <td>
-                        <button class="btn btn-success btn-sm">
-                            Aprobar
-                        </button>
+                <td>
+                    {{ documento.voluntario_habilidad.habilidad }}
+                </td>
 
-                        <button class="btn btn-danger btn-sm">
-                            Rechazar
-                        </button>
+                <td>
+                    {{ documento.nombre_archivo }}
+                </td>
 
-                        <button class="btn btn-secondary btn-sm">
-                            Ver Documento
-                        </button>
-                    </td>
+                <td>
+                    {{ documento.fecha_vencimiento }}
+                </td>
 
-                </tr>
+                <td>
+                    <!--<span class="badge bg-warning">
+                        {{ documento.estado }}
+                    </span>-->
+                    {% if documento.estado == 'PENDIENTE' %}
+                    <span class="badge bg-warning">
+                        {{ documento.estado }}
+                    </span>
 
-            </tbody>
+                    {% elif documento.estado == 'VALIDADO' %}
+                    <span class="badge bg-success">
+                        {{ documento.estado }}
+                    </span>
+
+                    {% else %}
+                    <span class="badge bg-danger">
+                        {{ documento.estado }}
+                    </span>
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+                    <a href="{% url 'aprobar_documento' documento.id %}"
+                    class="btn btn-success btn-sm">
+                        Aprobar
+                    </a>
+
+                    <a href="{% url 'rechazar_documento' documento.id %}"
+                    class="btn btn-danger btn-sm">
+                        Rechazar
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+
+                <td colspan="6">
+                    No existen documentos pendientes.
+                </td>
+
+            </tr>
+
+            {% endfor %}
 
         </table>
 

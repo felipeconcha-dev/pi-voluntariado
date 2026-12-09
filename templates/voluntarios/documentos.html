@@ -20,44 +20,30 @@
                     Adjunte documentación únicamente para habilidades que requieran validación.
                 </div>
 
-                <form>
+                <form method="post">
+                    {% csrf_token %}
 
                     <div class="mb-3">
                         <label class="form-label">
                             Habilidad *
                         </label>
 
-                        <select class="form-select">
-                            <option>Seleccione una habilidad</option>
-                            <option>Primeros Auxilios</option>
-                            <option>Bombero Voluntario</option>
-                            <option>Cuidador de Personas</option>
-                            <option>Operador de Maquinaria</option>
-                        </select>
+                        {{ form.habilidad }}
+
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">
-                            Tipo de Documento *
+                            Nombre del Documento *
                         </label>
-
-                        <select class="form-select">
-                            <option>Seleccione una opción</option>
-                            <option>Certificado</option>
-                            <option>Licencia</option>
-                            <option>Diploma</option>
-                            <option>Otro Documento</option>
-                        </select>
+                        {{ form.nombre_archivo }}
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">
                             Fecha de Vencimiento
                         </label>
-
-                        <input
-                            type="date"
-                            class="form-control">
+                        {{ form.fecha_vencimiento }}
                     </div>
 
                     <div class="mb-4">
@@ -65,12 +51,10 @@
                             Documento de Respaldo *
                         </label>
 
-                        <input
-                            type="file"
-                            class="form-control">
                     </div>
 
-                    <button class="btn btn-success">
+                    <button type="submit"
+                            class="btn btn-success">
                         Subir Documento
                     </button>
 
@@ -109,16 +93,39 @@
 
                     <tbody>
 
+
+                    {% for documento in documentos_registrados %}
                     <tr>
-                        <td>Primeros Auxilios</td>
-                        <td>certificado.pdf</td>
+
                         <td>
-                            <span class="badge bg-warning">
-                                Pendiente
-                            </span>
+                            {{ documento.voluntario_habilidad.habilidad }}
                         </td>
-                        <td>31-12-2027</td>
+
+                        <td>
+                            {{ documento.nombre_archivo }}
+                        </td>
+
+                        <td>
+                            {{ documento.estado }}
+                        </td>
+
+                        <td>
+                            {{ documento.fecha_vencimiento }}
+                        </td>
+
                     </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="4">
+                            No existen documentos registrados.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
 
                     </tbody>
 

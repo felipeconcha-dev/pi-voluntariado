@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from usuarios.models import Rol, Usuario
-from voluntarios.models import (Habilidad, Voluntario)
+from voluntarios.models import (Habilidad, Voluntario, VoluntarioHabilidad)
 from solicitudes.models import (Categoria, Solicitante)
 
 
@@ -10,6 +10,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
 
+    # Crear roles base del sistema
         roles = [
             "Administrador",
             "Coordinador",
@@ -30,6 +31,7 @@ class Command(BaseCommand):
             )
         )
 
+    # Crear habilidades de prueba
         habilidades = [
             ("Primeros Auxilios", True),
             ("Construcción", True),
@@ -52,6 +54,7 @@ class Command(BaseCommand):
             )
         )
 
+    # Crear categorías utilizadas por solicitudes
         categorias = [
             "Primeros Auxilios",
             "Emergencias",
@@ -71,6 +74,7 @@ class Command(BaseCommand):
             )
         )
 
+    # Crear usuarios internos para pruebas
         usuarios_prueba = [
             {
                 "username": "admin",
@@ -104,7 +108,7 @@ class Command(BaseCommand):
             },
         ]
 
-# Crear usuarios y asignar roles
+    # Crear usuarios y asignar roles
         for datos in usuarios_prueba:
 
             usuario, creado = Usuario.objects.get_or_create(
@@ -126,12 +130,12 @@ class Command(BaseCommand):
 
             usuario.roles.add(rol)
 
-# Crear Voluntario
+    # Crear Voluntario y su VoluntarioHabilidad
         usuario_voluntario = Usuario.objects.get(
             username="voluntario1"
         )
 
-        Voluntario.objects.get_or_create(
+        voluntario, creado = Voluntario.objects.get_or_create(
             usuario=usuario_voluntario,
             defaults={
                 "fecha_nacimiento": "1995-01-01",
@@ -140,7 +144,31 @@ class Command(BaseCommand):
             }
         )
 
-# Crear Solicitante
+        habilidad_primeros_auxilios = Habilidad.objects.get(
+            nombre="Primeros Auxilios"
+        )
+
+        habilidad_logistica = Habilidad.objects.get(
+            nombre="Logística"
+        )
+
+        VoluntarioHabilidad.objects.get_or_create(
+            voluntario=voluntario,
+            habilidad=habilidad_logistica,
+            defaults={
+                "estado_validacion": "PENDIENTE"
+            }
+        )
+
+        VoluntarioHabilidad.objects.get_or_create(
+            voluntario=voluntario,
+            habilidad=habilidad_primeros_auxilios,
+            defaults={
+                "estado_validacion": "PENDIENTE"
+            }
+        )
+
+    # Crear Solicitante de prueba para ejecutar casos de uso
         usuario_solicitante = Usuario.objects.get(
             username="solicitante1"
         )
@@ -152,7 +180,7 @@ class Command(BaseCommand):
             }
         )
 
-# Mostrar credenciales
+    # Mostrar credenciales de prueba para que sean visibles desde la consola
         self.stdout.write(
             self.style.SUCCESS(
                 "\n=============================="
