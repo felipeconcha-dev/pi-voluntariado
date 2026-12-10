@@ -37,6 +37,30 @@ class Categoria(models.Model):
 
 
 class Solicitud(models.Model):
+    """
+    Solicitud de ayuda o actividad que requiere voluntarios.
+
+    Para el MVP se utilizan listas acotadas de regiones y comunas
+    pertenecientes al área de cobertura inicial del proyecto.
+
+    Esta decisión simplifica la validación de datos, evita errores
+    de escritura y permite aplicar filtros de ubicación durante
+    la selección de voluntarios (WF-05).
+
+    La solución puede ampliarse posteriormente mediante tablas
+    parametrizables o catálogos nacionales de regiones y comunas.
+    """
+
+    REGIONES = [
+        ("Metropolitana", "Metropolitana"),
+    ]
+
+    COMUNAS = [
+        ("Quilicura", "Quilicura"),
+        ("Santiago Centro", "Santiago Centro"),
+        ("Maipú", "Maipú"),
+        ("Pudahuel", "Pudahuel"),
+    ]
 
     ESTADOS = [
         ('PENDIENTE', 'Pendiente'),
@@ -61,6 +85,20 @@ class Solicitud(models.Model):
     )
 
     descripcion = models.TextField()
+
+    region = models.CharField(
+        max_length=100,
+        choices=REGIONES
+    )
+
+    comuna = models.CharField(
+        max_length=100,
+        choices=COMUNAS
+    )
+
+    fecha_actividad = models.DateField()
+
+    cantidad_voluntarios = models.PositiveIntegerField()
 
     fecha_solicitud = models.DateField(
         auto_now_add=True
