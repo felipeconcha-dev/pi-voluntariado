@@ -12,9 +12,16 @@
 
         <div class="alert alert-info">
 
-            <strong>Solicitud:</strong> Apoyo en jornada comunitaria <br>
-            <strong>Categoría:</strong> Primeros Auxilios <br>
-            <strong>Voluntarios requeridos:</strong> 3
+            <strong>Solicitud:</strong>
+            {{ solicitud.titulo }}
+            <br>
+
+            <strong>Categoría:</strong>
+            {{ solicitud.categoria }}
+            <br>
+
+            <strong>Voluntarios requeridos:</strong>
+            {{ solicitud.cantidad_voluntarios }}
 
         </div>
 
@@ -30,6 +37,58 @@
                 <th>Documentación</th>
                 <th>Acción</th>
             </tr>
+
+            </thead>
+
+            <tbody>
+                {% for candidato in candidatos %}
+
+                <td>
+                    {{ candidato.voluntario }}
+                </td>
+
+                <td>
+                    {{ candidato.habilidad }}
+                </td>
+
+                <td>
+                    {{ candidato.voluntario.zona_geografica }}
+                </td>
+
+                <td>
+                    {{ candidato.voluntario.disponibilidad }}
+                </td>
+
+                <td>
+                    <span class="badge bg-success">
+                        {{ candidato.estado_validacion }}
+                    </span>
+                </td>
+
+                <td>
+
+                    <a href="{% url 'asignar_voluntario' solicitud.id candidato.voluntario.id %}"
+                    class="btn btn-success btn-sm">
+
+                        Seleccionar
+
+                    </a>
+
+                </td>
+
+
+                {% empty %}
+
+                <tr>
+
+                <td colspan="6">
+                No existen candidatos compatibles.
+                </td>
+
+                </tr>
+
+                {% endfor %}
+            </tbody>
 
             </thead>
 

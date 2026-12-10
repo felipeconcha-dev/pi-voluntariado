@@ -16,11 +16,25 @@
 
                 <div class="alert alert-primary">
 
-                    <strong>Solicitud:</strong> Apoyo en jornada comunitaria<br>
-                    <strong>Categoría:</strong> Primeros Auxilios<br>
-                    <strong>Ubicación:</strong> Quilicura<br>
-                    <strong>Fecha:</strong> 20-11-2026<br>
-                    <strong>Voluntarios requeridos:</strong> 3
+                    <strong>Solicitud:</strong>
+                    {{ asignacion.solicitud.titulo }}
+                    <br>
+
+                    <strong>Categoría:</strong>
+                    {{ asignacion.solicitud.categoria }}
+                    <br>
+
+                    <strong>Comuna:</strong>
+                    {{ asignacion.solicitud.comuna }}
+                    <br>
+
+                    <strong>Fecha:</strong>
+                    {{ asignacion.solicitud.fecha_actividad }}
+                    <br>
+
+                    <strong>Voluntarios requeridos:</strong>
+                    {{ asignacion.solicitud.cantidad_voluntarios }}
+
 
                 </div>
 
@@ -40,13 +54,35 @@
 
                 <div class="d-flex gap-2">
 
-                    <button class="btn btn-success">
-                        Confirmar Participación
-                    </button>
+                    <form method="post">
 
-                    <button class="btn btn-danger">
-                        Rechazar Participación
-                    </button>
+                        {% csrf_token %}
+
+                        <div class="d-flex gap-2">
+
+                            <button
+                                type="submit"
+                                name="accion"
+                                value="confirmar"
+                                class="btn btn-success">
+
+                                Confirmar Participación
+
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="accion"
+                                value="rechazar"
+                                class="btn btn-danger">
+
+                                Rechazar Participación
+
+                            </button>
+
+                        </div>
+
+                    </form>
 
                 </div>
 

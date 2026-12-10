@@ -10,67 +10,87 @@
 
     <div class="card-body">
 
-        <div class="alert alert-info">
+        <form method="post">
+            {% csrf_token %}
 
-            <strong>Actividad:</strong> Apoyo en jornada comunitaria <br>
-            <strong>Fecha:</strong> 20-11-2026 <br>
-            <strong>Ubicación:</strong> Quilicura
+            <div class="alert alert-info">
 
-        </div>
+                <strong>Actividad:</strong>
+                {{ solicitud.titulo }}
+                <br>
+                <strong>Fecha:</strong>
+                {{ solicitud.fecha_actividad }}
+                <br>
+                <strong>Ubicación:</strong>
+                {{ solicitud.comuna }}
 
-        <table class="table table-bordered">
+            </div>
 
-            <thead class="table-light">
+            <table class="table table-bordered">
 
-                <tr>
-                    <th>Voluntario</th>
-                    <th>Estado</th>
-                    <th>Asistencia</th>
-                </tr>
+                <thead class="table-light">
 
-            </thead>
+                    <tr>
+                        <th>Voluntario</th>
+                        <th>Estado</th>
+                        <th>Asistencia</th>
+                    </tr>
 
-            <tbody>
+                </thead>
 
-                <tr>
-                    <td>Juan Pérez</td>
+                <tbody>
 
-                    <td>
-                        <span class="badge bg-success">
-                            Confirmado
-                        </span>
+                    {% for asignacion in asignaciones %}
+
+                        <tr>
+
+                            <td>
+                                {{ asignacion.voluntario }}
+                            </td>
+
+                            <td>
+
+                                <span class="badge bg-success">
+
+                                    {{ asignacion.estado }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <input
+                                    type="checkbox"
+                                    name="asistencia_{{ asignacion.id }}"
+                                    class="form-check-input">
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                    <td colspan="3">
+
+                    No existen voluntarios confirmados.
+
                     </td>
 
-                    <td>
-                        <input
-                            type="checkbox"
-                            class="form-check-input">
-                    </td>
-                </tr>
+                    </tr>
 
-                <tr>
-                    <td>María González</td>
+                    {% endfor %}
 
-                    <td>
-                        <span class="badge bg-success">
-                            Confirmado
-                        </span>
-                    </td>
+                </tbody>
 
-                    <td>
-                        <input
-                            type="checkbox"
-                            class="form-check-input">
-                    </td>
-                </tr>
+            </table>
 
-            </tbody>
-
-        </table>
-
-        <button class="btn btn-primary">
-            Guardar Asistencia
-        </button>
+            <button class="btn btn-primary">
+                Guardar Asistencia
+            </button>
+        </form>
 
     </div>
 

@@ -1,6 +1,7 @@
 from django.db import models
 
 from usuarios.models import Usuario
+from voluntarios.models import Habilidad
 
 
 class Solicitante(models.Model):
@@ -79,6 +80,26 @@ class Solicitud(models.Model):
         Categoria,
         on_delete=models.PROTECT
     )
+
+    # Habilidad principal requerida para la actividad.
+    # Se utiliza posteriormente en WF-05 para filtrar
+    # y proponer voluntarios con habilidades validadas.
+    habilidad_requerida = models.ForeignKey(
+        Habilidad,
+        on_delete=models.PROTECT,
+        related_name='solicitudes'
+    )
+    """
+    Para el MVP se considera que cada categoría
+    representa la habilidad principal requerida
+    por la solicitud.
+
+    Esta decisión simplifica el proceso de
+    selección de candidatos en WF-05.
+
+    En futuras versiones una solicitud podrá
+    requerir múltiples habilidades específicas.
+    """
 
     titulo = models.CharField(
         max_length=150
