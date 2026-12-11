@@ -1,99 +1,54 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
-<div class="card shadow-sm">
-
-    <div class="card-header bg-secondary text-white">
-        <h3 class="mb-0">Registro de Asistencia</h3>
-    </div>
-
-    <div class="card-body">
-
-        <form method="post">
-            {% csrf_token %}
-
-            <div class="alert alert-info">
-
-                <strong>Actividad:</strong>
-                {{ solicitud.titulo }}
-                <br>
-                <strong>Fecha:</strong>
-                {{ solicitud.fecha_actividad }}
-                <br>
-                <strong>Ubicación:</strong>
-                {{ solicitud.comuna }}
-
-            </div>
-
-            <table class="table table-bordered">
-
-                <thead class="table-light">
-
-                    <tr>
-                        <th>Voluntario</th>
-                        <th>Estado</th>
-                        <th>Asistencia</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    {% for asignacion in asignaciones %}
-
-                        <tr>
-
-                            <td>
-                                {{ asignacion.voluntario }}
-                            </td>
-
-                            <td>
-
-                                <span class="badge bg-success">
-
-                                    {{ asignacion.estado }}
-
-                                </span>
-
-                            </td>
-
-                            <td>
-
-                                <input
-                                    type="checkbox"
-                                    name="asistencia_{{ asignacion.id }}"
-                                    class="form-check-input">
-
-                            </td>
-
-                        </tr>
-
-                    {% empty %}
-
-                    <tr>
-
-                    <td colspan="3">
-
-                    No existen voluntarios confirmados.
-
-                    </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-            <button class="btn btn-primary">
-                Guardar Asistencia
-            </button>
-        </form>
-
-    </div>
-
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Registro de Asistencia</h2>
+    <a href="{% url 'lista_solicitudes' %}" class="btn btn-outline-secondary btn-sm">Volver a Solicitudes</a>
 </div>
 
+<div class="card bg-light border mb-3">
+    <div class="card-body">
+        <strong>Actividad:</strong> {{ solicitud.titulo }} ·
+        <strong>Fecha:</strong> {{ solicitud.fecha_actividad|date:"d/m/Y" }} ·
+        <strong>Comuna:</strong> {{ solicitud.comuna }}
+    </div>
+</div>
+
+<form method="post" class="card shadow-sm">
+    {% csrf_token %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Voluntario</th>
+                    <th>Estado</th>
+                    <th class="text-center">Presente</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in asignaciones %}
+                <tr>
+                    <td>{{ a.voluntario }}</td>
+                    <td><span class="badge bg-success">{{ a.get_estado_display }}</span></td>
+                    <td class="text-center">
+                        <input type="checkbox" class="form-check-input" name="asistencia_{{ a.id }}"
+                               {% if a.asistencia.presente %}checked{% endif %}>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-4">
+                        No existen voluntarios con participación confirmada para esta solicitud (WF-07).
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if asignaciones %}
+    <div class="card-footer bg-white">
+        <button type="submit" class="btn btn-primary">Guardar Asistencia</button>
+    </div>
+    {% endif %}
+</form>
 {% endblock %}

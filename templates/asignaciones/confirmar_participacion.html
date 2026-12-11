@@ -1,97 +1,93 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
-<div class="row justify-content-center">
-
-    <div class="col-md-8">
-
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-8">
         <div class="card shadow-sm">
-
-            <div class="card-header bg-info text-white">
-                <h3 class="mb-0">Confirmación de Participación</h3>
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Confirmación de Participación</h4>
+                <span class="badge bg-light text-dark">Estado: {{ asignacion.get_estado_display }}</span>
             </div>
-
             <div class="card-body">
-
-                <div class="alert alert-primary">
-
-                    <strong>Solicitud:</strong>
-                    {{ asignacion.solicitud.titulo }}
-                    <br>
-
-                    <strong>Categoría:</strong>
-                    {{ asignacion.solicitud.categoria }}
-                    <br>
-
-                    <strong>Comuna:</strong>
-                    {{ asignacion.solicitud.comuna }}
-                    <br>
-
-                    <strong>Fecha:</strong>
-                    {{ asignacion.solicitud.fecha_actividad }}
-                    <br>
-
-                    <strong>Voluntarios requeridos:</strong>
-                    {{ asignacion.solicitud.cantidad_voluntarios }}
-
-
+                <div class="alert alert-light border">
+                    <p class="mb-1"><strong>Solicitud:</strong> {{ asignacion.solicitud.titulo }}</p>
+                    <p class="mb-1"><strong>Comuna:</strong> {{ asignacion.solicitud.comuna }}</p>
+                    <p class="mb-1"><strong>Fecha actividad:</strong> {{ asignacion.solicitud.fecha_actividad|date:"d/m/Y" }} ({{ asignacion.solicitud.get_horario_requerido_display }})</p>
+                    <p class="mb-0"><strong>Plazo de respuesta:</strong>
+                        {% if en_plazo %}
+                            <span class="text-success fw-semibold">Vigente (quedan {{ dias_restantes }} días de un máximo de 3)</span>
+                        {% else %}
+                            <span class="text-danger fw-bold">Plazo expirado (&gt; 3 días desde {{ confirmacion.fecha_envio|date:"d/m/Y" }})</span>
+                        {% endif %}
+                    </p>
                 </div>
 
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Comentarios (Opcional)
-                    </label>
-
-                    <textarea
-                        class="form-control"
-                        rows="4"
-                        placeholder="Ingrese algún comentario si lo desea">
-                    </textarea>
-
-                </div>
-
-                <div class="d-flex gap-2">
-
+                {% if en_plazo %}
                     <form method="post">
-
                         {% csrf_token %}
-
-                        <div class="d-flex gap-2">
-
-                            <button
-                                type="submit"
-                                name="accion"
-                                value="confirmar"
-                                class="btn btn-success">
-
-                                Confirmar Participación
-
-                            </button>
-
-                            <button
-                                type="submit"
-                                name="accion"
-                                value="rechazar"
-                                class="btn btn-danger">
-
-                                Rechazar Participación
-
-                            </button>
-
+                        <div class="mb-3">
+                            <label class="form-label">Comentario (opcional)</label>
+                            <textarea name="comentario" class="form-control" rows="2">{{ confirmacion.comentario }}</textarea>
                         </div>
-
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if asignacion.estado == 'PENDIENTE' %}
+                                <button type="submit" name="accion" value="confirmar" class="btn btn-success">Confirmar Participación</button>
+                                <button type="submit" name="accion" value="rechazar" class="btn btn-danger">Rechazar Participación</button>
+                            {% else %}
+                                <button type="submit" name="accion" value="anular" class="btn btn-outline-warning"
+                                        onclick="return confirm('¿Estás seguro de anular tu respuesta actual?');">
+                                    Anular mi respuesta
+                                </button>
+                            {% endif %}
+                        </div>
                     </form>
-
-                </div>
-
+                {% else %}
+                    <div class="alert alert-danger mb-0">
+                        No es posible confirmar ni modificar esta convocatoria porque superó el plazo máximo de 3 días (RF-18).
+                    </div>
+                {% endif %}
             </div>
-
         </div>
-
     </div>
-
 </div>
 
+<!-- Historial rápido de confirmadas y rechazadas del voluntario -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">Mis Participaciones Confirmadas</div>
+            <ul class="list-group list-group-flush">
+                {% for a in otras_confirmadas %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ a.solicitud.titulo }}</strong><br>
+                        <small class="text-muted">{{ a.solicitud.comuna }} · {{ a.solicitud.fecha_actividad|date:"d/m/Y" }}</small>
+                    </div>
+                    <a href="{% url 'confirmar_participacion' a.id %}" class="btn btn-outline-secondary btn-sm">Gestionar</a>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted text-center">No tienes participaciones confirmadas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-danger text-white">Mis Convocatorias Rechazadas</div>
+            <ul class="list-group list-group-flush">
+                {% for a in otras_rechazadas %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ a.solicitud.titulo }}</strong><br>
+                        <small class="text-muted">{{ a.solicitud.comuna }} · {{ a.solicitud.fecha_actividad|date:"d/m/Y" }}</small>
+                    </div>
+                    <a href="{% url 'confirmar_participacion' a.id %}" class="btn btn-outline-secondary btn-sm">Gestionar</a>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted text-center">No tienes convocatorias rechazadas.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
 {% endblock %}

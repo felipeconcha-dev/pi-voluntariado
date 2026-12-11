@@ -1,165 +1,194 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
-<div class="card shadow-sm">
-
-    <div class="card-header bg-dark text-white">
-        <h3 class="mb-0">Selección de Candidatos</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Selección de Candidatos</h2>
+        <small class="text-muted">Ranking: Habilidad (50 pts) + Disponibilidad (30 pts) + Ubicación (20 pts)</small>
     </div>
-
-    <div class="card-body">
-
-        <div class="alert alert-info">
-
-            <strong>Solicitud:</strong>
-            {{ solicitud.titulo }}
-            <br>
-
-            <strong>Categoría:</strong>
-            {{ solicitud.categoria }}
-            <br>
-
-            <strong>Voluntarios requeridos:</strong>
-            {{ solicitud.cantidad_voluntarios }}
-
-        </div>
-
-        <table class="table table-bordered table-hover">
-
-            <thead class="table-light">
-
-            <tr>
-                <th>Voluntario</th>
-                <th>Habilidad</th>
-                <th>Ubicación</th>
-                <th>Disponibilidad</th>
-                <th>Documentación</th>
-                <th>Acción</th>
-            </tr>
-
-            </thead>
-
-            <tbody>
-                {% for candidato in candidatos %}
-
-                <td>
-                    {{ candidato.voluntario }}
-                </td>
-
-                <td>
-                    {{ candidato.habilidad }}
-                </td>
-
-                <td>
-                    {{ candidato.voluntario.zona_geografica }}
-                </td>
-
-                <td>
-                    {{ candidato.voluntario.disponibilidad }}
-                </td>
-
-                <td>
-                    <span class="badge bg-success">
-                        {{ candidato.estado_validacion }}
-                    </span>
-                </td>
-
-                <td>
-
-                    <a href="{% url 'asignar_voluntario' solicitud.id candidato.voluntario.id %}"
-                    class="btn btn-success btn-sm">
-
-                        Seleccionar
-
-                    </a>
-
-                </td>
-
-
-                {% empty %}
-
-                <tr>
-
-                <td colspan="6">
-                No existen candidatos compatibles.
-                </td>
-
-                </tr>
-
-                {% endfor %}
-            </tbody>
-
-            </thead>
-
-            <tbody>
-
-            <tr>
-
-                <td>Juan Pérez</td>
-
-                <td>
-                    Primeros Auxilios
-                </td>
-
-                <td>
-                    Quilicura
-                </td>
-
-                <td>
-                    Fines de semana
-                </td>
-
-                <td>
-                    <span class="badge bg-success">
-                        Validada
-                    </span>
-                </td>
-
-                <td>
-                    <button class="btn btn-success btn-sm">
-                        Seleccionar
-                    </button>
-                </td>
-
-            </tr>
-
-            <tr>
-
-                <td>María González</td>
-
-                <td>
-                    Primeros Auxilios
-                </td>
-
-                <td>
-                    Santiago Centro
-                </td>
-
-                <td>
-                    Tarde
-                </td>
-
-                <td>
-                    <span class="badge bg-success">
-                        Validada
-                    </span>
-                </td>
-
-                <td>
-                    <button class="btn btn-success btn-sm">
-                        Seleccionar
-                    </button>
-                </td>
-
-            </tr>
-
-            </tbody>
-
-        </table>
-
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-dark fs-6">
+            Seleccionados: {{ total_seleccionados }} / {{ solicitud.cantidad_voluntarios }}
+        </span>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSeleccionados">
+            Ver seleccionados ({{ asignaciones.count }})
+        </button>
+        <a href="{% url 'lista_solicitudes' %}" class="btn btn-outline-secondary btn-sm">Volver</a>
     </div>
-
 </div>
 
+<div class="card bg-info-subtle border-info mb-4">
+    <div class="card-body">
+        <h5 class="mb-1">{{ solicitud.titulo }}</h5>
+        <p class="mb-0 small">
+            <strong>Categoría:</strong> {{ solicitud.categoria.nombre }} ·
+            <strong>Habilidad requerida:</strong> {{ solicitud.habilidad_requerida.nombre|default:"No requerida (mano de obra general)" }} ·
+            <strong>Comuna:</strong> {{ solicitud.comuna }} ·
+            <strong>Fecha:</strong> {{ solicitud.fecha_actividad|date:"d/m/Y" }} ({{ solicitud.get_horario_requerido_display }})
+        </p>
+    </div>
+</div>
+
+<!-- Lista 1: Candidatos Recomendados -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">1. Candidatos Recomendados (Ordenados por Ranking)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Puntaje</th>
+                    <th>Voluntario</th>
+                    <th>Criterios de Match</th>
+                    <th>Comuna y Horario</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recomendados %}
+                <tr>
+                    <td><span class="badge bg-success fs-6">{{ item.puntaje }} pts</span></td>
+                    <td>
+                        <strong>{{ item.voluntario }}</strong><br>
+                        <small class="text-muted">{{ item.habilidades_validadas|join:", "|default:"Sin habilidades validadas" }}</small>
+                    </td>
+                    <td>
+                        {% if item.requiere_habilidad %}
+                            <span class="badge {% if item.match_habilidad %}bg-success{% else %}bg-secondary{% endif %}">
+                                Habilidad {% if item.match_habilidad %}✓{% else %}✗{% endif %}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-info text-dark">General ✓</span>
+                        {% endif %}
+                        <span class="badge {% if item.match_disponibilidad %}bg-success{% else %}bg-secondary{% endif %}">
+                            Disponibilidad {% if item.match_disponibilidad %}✓{% else %}✗{% endif %}
+                        </span>
+                        <span class="badge {% if item.match_comuna %}bg-success{% else %}bg-secondary{% endif %}">
+                            Comuna {% if item.match_comuna %}✓{% else %}✗{% endif %}
+                        </span>
+                    </td>
+                    <td class="small">{{ item.voluntario.comuna }} · {{ item.voluntario.get_horario_preferencia_display }}</td>
+                    <td class="text-end">
+                        {% if item.asignacion %}
+                            <span class="badge bg-success p-2">✅ Seleccionado ({{ item.asignacion.get_estado_display }})</span>
+                        {% else %}
+                            <form method="post" action="{% url 'asignar_voluntario' solicitud.id item.voluntario.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Seleccionar</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No existen candidatos recomendados que cumplan los criterios principales para esta actividad.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Lista 2: Otros Voluntarios -->
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">2. Otros Voluntarios (Coincidencia parcial o sin puntaje)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Puntaje</th>
+                    <th>Voluntario</th>
+                    <th>Detalle de Coincidencia</th>
+                    <th>Comuna y Horario</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in otros %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ item.puntaje }} pts</span></td>
+                    <td><strong>{{ item.voluntario }}</strong></td>
+                    <td>
+                        {% if item.requiere_habilidad %}
+                            <span class="badge {% if item.match_habilidad %}bg-success{% else %}bg-danger{% endif %}">
+                                Habilidad {% if item.match_habilidad %}✓{% else %}✗{% endif %}
+                            </span>
+                        {% endif %}
+                        <span class="badge {% if item.match_disponibilidad %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            Disponibilidad {% if item.match_disponibilidad %}✓{% else %}✗{% endif %}
+                        </span>
+                        <span class="badge {% if item.match_comuna %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            Comuna {% if item.match_comuna %}✓{% else %}✗{% endif %}
+                        </span>
+                    </td>
+                    <td class="small">{{ item.voluntario.comuna }} · {{ item.voluntario.get_horario_preferencia_display }}</td>
+                    <td class="text-end">
+                        {% if item.asignacion %}
+                            <span class="badge bg-success p-2">✅ Seleccionado</span>
+                        {% else %}
+                            <form method="post" action="{% url 'asignar_voluntario' solicitud.id item.voluntario.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-success btn-sm">Seleccionar</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No hay otros voluntarios registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Ver Seleccionados y Anular -->
+<div class="modal fade" id="modalSeleccionados" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">Voluntarios Seleccionados</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Voluntario</th>
+                                <th>Fecha asignación</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asig in asignaciones %}
+                            <tr>
+                                <td>{{ asig.voluntario }}</td>
+                                <td>{{ asig.fecha_asignacion|date:"d/m/Y" }}</td>
+                                <td><span class="badge bg-info text-dark">{{ asig.get_estado_display }}</span></td>
+                                <td class="text-end">
+                                    <form method="post" action="{% url 'anular_asignacion' asig.id %}" class="d-inline"
+                                          onsubmit="return confirm('¿Estás seguro de anular al candidato {{ asig.voluntario }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Anular</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">Aún no hay voluntarios seleccionados.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
