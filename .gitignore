@@ -5,15 +5,19 @@ venv/
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
-# Variables de entorno
+# Variables de entorno y secretos
 .env
+.env.*
+!.env.example
 
 # Bases de datos locales
 db.sqlite3
 
-# Django
+# Archivos subidos y estáticos compilados
 media/
+private_media/
 staticfiles/
 
 # VS Code
