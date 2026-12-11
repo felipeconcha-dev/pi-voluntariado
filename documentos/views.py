@@ -4,7 +4,10 @@ from documentos.models import Documento
 
 from .forms import DocumentoForm
 
+from django.contrib.auth.decorators import login_required
 
+
+@login_required
 def documentos(request):
     """
     Registro de documentación de respaldo.
@@ -17,6 +20,12 @@ def documentos(request):
 
         form = DocumentoForm(
             request.POST
+        )
+
+        form.fields["habilidad"].queryset = (
+            request.user.voluntario
+            .voluntariohabilidad_set
+            .all()
         )
 
         if form.is_valid():
@@ -36,7 +45,16 @@ def documentos(request):
 
     form = DocumentoForm()
 
-    documentos_registrados = Documento.objects.all()
+    form.fields["habilidad"].queryset = (
+        request.user.voluntario
+        .voluntariohabilidad_set
+        .all()
+    )
+
+    documentos_registrados = Documento.objects.filter(
+        voluntario_habilidad__voluntario=
+        request.user.voluntario
+    )
 
     return render(
         request,

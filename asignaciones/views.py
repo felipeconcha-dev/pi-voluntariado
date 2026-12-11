@@ -12,6 +12,8 @@ from django.utils import timezone
 
 from .models import (Asignacion, Confirmacion, Asistencia)
 
+from django.contrib.auth.decorators import login_required
+
 
 def seleccionar_candidatos(
     request,
@@ -77,6 +79,7 @@ def asignar_voluntario(
         solicitud_id=solicitud.id
     )
 
+@login_required
 def confirmar_participacion(
     request,
     asignacion_id
@@ -88,7 +91,8 @@ def confirmar_participacion(
 
     asignacion = get_object_or_404(
         Asignacion,
-        id=asignacion_id
+        id=asignacion_id,
+        voluntario=request.user.voluntario
     )
 
     if request.method == "POST":
@@ -197,6 +201,25 @@ def asistencia(
         "asignaciones/asistencia.html",
         {
             "solicitud": solicitud,
+            "asignaciones": asignaciones
+        }
+    )
+
+@login_required
+def mis_asignaciones(request):
+    """
+    Muestra las asignaciones del
+    voluntario autenticado.
+    """
+
+    asignaciones = Asignacion.objects.filter(
+        voluntario=request.user.voluntario
+    )
+
+    return render(
+        request,
+        "asignaciones/mis_asignaciones.html",
+        {
             "asignaciones": asignaciones
         }
     )

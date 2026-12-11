@@ -1,7 +1,7 @@
 from django import forms
 
 from voluntarios.models import Habilidad
-
+from usuarios.models import Usuario
 
 class RegistroVoluntarioForm(forms.Form):
     """
@@ -103,3 +103,40 @@ class RegistroVoluntarioForm(forms.Form):
             }
         )
     )
+
+    def clean_rut(self):
+        """
+        Verifica que no exista otro usuario
+        registrado con el mismo RUT.
+        """
+
+        rut = self.cleaned_data["rut"]
+
+        if Usuario.objects.filter(
+            rut=rut
+        ).exists():
+
+            raise forms.ValidationError(
+                "Ya existe un usuario registrado con este RUT."
+            )
+
+        return rut
+
+
+    def clean_correo(self):
+        """
+        Verifica que el correo electrónico
+        no haya sido registrado previamente.
+        """
+
+        correo = self.cleaned_data["correo"]
+
+        if Usuario.objects.filter(
+            email=correo
+        ).exists():
+
+            raise forms.ValidationError(
+                "Ya existe un usuario registrado con este correo."
+            )
+
+        return correo

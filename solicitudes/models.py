@@ -1,11 +1,11 @@
+from django.core.validators import MinValueValidator
 from django.db import models
-
 from usuarios.models import Usuario
 from voluntarios.models import Habilidad
+from voluntariado.catalogos import REGIONES, COMUNAS, HORARIOS
 
 
 class Solicitante(models.Model):
-
     TIPOS = [
         ('PERSONA', 'Persona'),
         ('INSTITUCION', 'Institución'),
@@ -14,23 +14,22 @@ class Solicitante(models.Model):
     usuario = models.OneToOneField(
         Usuario,
         on_delete=models.CASCADE,
-        related_name='solicitante'
+        related_name='solicitante',
     )
-
-    tipo_solicitante = models.CharField(
-        max_length=20,
-        choices=TIPOS
-    )
+    tipo_solicitante = models.CharField(max_length=20, choices=TIPOS)
 
     def __str__(self):
         return str(self.usuario)
 
 
 class Categoria(models.Model):
-
-    nombre = models.CharField(
-        max_length=100,
-        unique=True
+    nombre = models.CharField(max_length=100, unique=True)
+    habilidad_sugerida = models.ForeignKey(
+        Habilidad,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='categorias',
     )
 
     def __str__(self):
@@ -38,31 +37,6 @@ class Categoria(models.Model):
 
 
 class Solicitud(models.Model):
-    """
-    Solicitud de ayuda o actividad que requiere voluntarios.
-
-    Para el MVP se utilizan listas acotadas de regiones y comunas
-    pertenecientes al área de cobertura inicial del proyecto.
-
-    Esta decisión simplifica la validación de datos, evita errores
-    de escritura y permite aplicar filtros de ubicación durante
-    la selección de voluntarios (WF-05).
-
-    La solución puede ampliarse posteriormente mediante tablas
-    parametrizables o catálogos nacionales de regiones y comunas.
-    """
-
-    REGIONES = [
-        ("Metropolitana", "Metropolitana"),
-    ]
-
-    COMUNAS = [
-        ("Quilicura", "Quilicura"),
-        ("Santiago Centro", "Santiago Centro"),
-        ("Maipú", "Maipú"),
-        ("Pudahuel", "Pudahuel"),
-    ]
-
     ESTADOS = [
         ('PENDIENTE', 'Pendiente'),
         ('EN_PROCESO', 'En Proceso'),
@@ -73,63 +47,43 @@ class Solicitud(models.Model):
     solicitante = models.ForeignKey(
         Solicitante,
         on_delete=models.PROTECT,
-        related_name='solicitudes'
+        related_name='solicitudes',
     )
-
     categoria = models.ForeignKey(
         Categoria,
-        on_delete=models.PROTECT
+        on_delete=models.PROTECT,
+        related_name='solicitudes',
     )
-
-    # Habilidad principal requerida para la actividad.
-    # Se utiliza posteriormente en WF-05 para filtrar
-    # y proponer voluntarios con habilidades validadas.
+    # Opcional: si es mano de obra general, puede quedar en None
     habilidad_requerida = models.ForeignKey(
         Habilidad,
+        null=True,
+        blank=True,
         on_delete=models.PROTECT,
-        related_name='solicitudes'
-    )
-    """
-    Para el MVP se considera que cada categoría
-    representa la habilidad principal requerida
-    por la solicitud.
-
-    Esta decisión simplifica el proceso de
-    selección de candidatos en WF-05.
-
-    En futuras versiones una solicitud podrá
-    requerir múltiples habilidades específicas.
-    """
-
-    titulo = models.CharField(
-        max_length=150
+        related_name='solicitudes',
     )
 
+    titulo = models.CharField(max_length=150)
     descripcion = models.TextField()
-
-    region = models.CharField(
-        max_length=100,
-        choices=REGIONES
-    )
-
-    comuna = models.CharField(
-        max_length=100,
-        choices=COMUNAS
-    )
-
+    region = models.CharField(max_length=100, choices=REGIONES, default='Metropolitana')
+    comuna = models.CharField(max_length=100, choices=COMUNAS)
     fecha_actividad = models.DateField()
-
-    cantidad_voluntarios = models.PositiveIntegerField()
-
-    fecha_solicitud = models.DateField(
-        auto_now_add=True
-    )
-
-    estado = models.CharField(
+    horario_requerido = models.CharField(
         max_length=20,
-        choices=ESTADOS,
-        default='PENDIENTE'
+        choices=HORARIOS,
+        default='NINGUNO',
     )
+    cantidad_voluntarios = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)]
+    )
+
+    # Archivo o fotografía de respaldo opcional (WF-04)
+    nombre_archivo_respaldo = models.CharField(max_length=255, blank=True)
+    ruta_archivo_cifrado = models.CharField(max_length=500, blank=True)
+    content_type_respaldo = models.CharField(max_length=100, blank=True)
+
+    fecha_solicitud = models.DateField(auto_now_add=True)
+    estado = models.CharField(max_length=20, choices=ESTADOS, default='PENDIENTE')
 
     def __str__(self):
         return self.titulo
