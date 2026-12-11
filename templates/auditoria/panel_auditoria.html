@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Registro de Auditoría (NoSQL - MongoDB)</h2>
+        <small class="text-muted">Trazabilidad de accesos, validaciones documentales, asignaciones y seguridad.</small>
+    </div>
+</div>
+
+{% if error_mongo %}
+<div class="alert alert-warning">
+    <strong>Atención:</strong> {{ error_mongo }}
+</div>
+{% endif %}
+
+<form method="get" class="card card-body shadow-sm mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Usuario</label>
+            <input type="text" name="usuario" class="form-control" value="{{ filtros.usuario }}" placeholder="Ej: secretaria.demo">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Acción</label>
+            <select name="accion" class="form-select">
+                <option value="">Todas las acciones</option>
+                {% for act in acciones %}
+                    <option value="{{ act }}" {% if filtros.accion == act %}selected{% endif %}>{{ act }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Desde</label>
+            <input type="date" name="fecha_desde" class="form-control" value="{{ filtros.fecha_desde }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Hasta</label>
+            <input type="date" name="fecha_hasta" class="form-control" value="{{ filtros.fecha_hasta }}">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-danger w-100">Filtrar</button>
+            <a href="{% url 'panel_auditoria' %}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Acción</th>
+                    <th>Detalle</th>
+                    <th>Ruta</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in eventos %}
+                <tr>
+                    <td class="text-nowrap">{{ ev.fecha|date:"d/m/Y H:i:s" }}</td>
+                    <td><strong>{{ ev.usuario }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ ev.rol }}</span></td>
+                    <td>
+                        {% if ev.accion == 'ACCESO_DENEGADO' or ev.accion == 'RECHAZAR_DOCUMENTO' %}
+                            <span class="badge bg-danger">{{ ev.accion }}</span>
+                        {% elif ev.accion == 'VALIDAR_DOCUMENTO' or ev.accion == 'CONFIRMAR_PARTICIPACION' %}
+                            <span class="badge bg-success">{{ ev.accion }}</span>
+                        {% else %}
+                            <span class="badge bg-primary">{{ ev.accion }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ ev.detalle }}</td>
+                    <td><code>{{ ev.ruta }}</code></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        No hay eventos de auditoría registrados para los filtros seleccionados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

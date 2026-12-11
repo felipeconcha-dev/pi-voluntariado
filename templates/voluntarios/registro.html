@@ -1,141 +1,173 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
 <div class="row justify-content-center">
-
-    <div class="col-md-8">
-
+    <div class="col-lg-8">
         <div class="card shadow-sm">
-
-            <div class="card-header bg-primary text-white">
-                <h3 class="mb-0">Registro de Voluntario</h3>
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Registro de Voluntario</h4>
             </div>
-
             <div class="card-body">
-
-                <form method="post">
-
+                <form method="post" novalidate id="formRegistroVoluntario">
                     {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label class="form-label">Nombre Completo *</label>
-                        {{ form.nombre_completo }}
-                        <!--<input type="text" class="form-control" placeholder="Ingrese nombre completo">-->
-                    </div>
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
 
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">RUT *</label>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.nombre_completo.label }}</label>
+                            {{ form.nombre_completo }}
+                            <div class="text-danger small">{{ form.nombre_completo.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.rut.label }}</label>
                             {{ form.rut }}
-                            <!--<input type="text" class="form-control" placeholder="12.345.678-9">-->
+                            <div class="text-danger small">{{ form.rut.errors }}</div>
                         </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Fecha de Nacimiento *</label>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.fecha_nacimiento.label }}</label>
                             {{ form.fecha_nacimiento }}
-                            <!--<input type="date" class="form-control">-->
+                            <div class="text-danger small">{{ form.fecha_nacimiento.errors }}</div>
                         </div>
-
-                    </div>
-
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Correo Electrónico *</label>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.correo.label }}</label>
                             {{ form.correo }}
-                            <!--<input type="email" class="form-control" placeholder="correo@ejemplo.cl">-->
+                            <div class="text-danger small">{{ form.correo.errors }}</div>
                         </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Teléfono *</label>
+                        <div class="col-md-4">
+                            <label class="form-label">{{ form.telefono.label }}</label>
                             {{ form.telefono }}
-                            <!--<input type="text" class="form-control" placeholder="+56 9 1234 5678">-->
+                            <div class="text-danger small">{{ form.telefono.errors }}</div>
                         </div>
-
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.region.label }}</label>
+                            {{ form.region }}
+                            <div class="text-danger small">{{ form.region.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.comuna.label }}</label>
+                            {{ form.comuna }}
+                            <div class="text-danger small">{{ form.comuna.errors }}</div>
+                        </div>
                     </div>
 
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Zona Geográfica *</label>
-                            {{ form.zona_geografica }}
-                            <!--<select class="form-select">
-                                <option>Seleccione una zona</option>
-                                <option>Quilicura</option>
-                                <option>Santiago Centro</option>
-                                <option>Maipú</option>
-                                <option>Pudahuel</option>
-                            </select>-->
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Disponibilidad *</label>
-                            {{ form.disponibilidad }}
-                            <!--<select class="form-select">
-                                <option>Seleccione disponibilidad</option>
-                                <option>Mañana</option>
-                                <option>Tarde</option>
-                                <option>Noche</option>
-                                <option>Fines de semana</option>
-                            </select>-->
-                        </div>
-
-                    </div>
+                    <hr class="my-4">
 
                     <div class="mb-3">
-
-                        <label class="form-label">Habilidades Declaradas</label>
-                        {{ form.habilidades }}
-                        <!--<div class="form-check">
-                            <input class="form-check-input" type="checkbox">
-                            <label class="form-check-label">
-                                Primeros Auxilios
-                            </label>
+                        <label class="form-label fw-semibold">{{ form.habilidades.label }}</label>
+                        <div class="row row-cols-1 row-cols-md-2 g-2">
+                            {% for cb in form.habilidades %}
+                                <div class="col">
+                                    <div class="form-check">
+                                        {{ cb.tag }}
+                                        <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label>
+                                    </div>
+                                </div>
+                            {% endfor %}
                         </div>
-
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox">
-                            <label class="form-check-label">
-                                Construcción
-                            </label>
-                        </div>
-
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox">
-                            <label class="form-check-label">
-                                Apoyo Logístico
-                            </label>
-                        </div>-->
-
+                        <small class="text-muted">Las habilidades con certificación requerirán respaldo documental en el siguiente paso.</small>
                     </div>
 
-                    <div class="form-check mb-4">
+                    <hr class="my-4">
+
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">{{ form.dias_disponibles.label }}</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                {% for cb in form.dias_disponibles %}
+                                    <div class="form-check">
+                                        {{ cb.tag }}
+                                        <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-danger small">{{ form.dias_disponibles.errors }}</div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">{{ form.horario_preferencia.label }}</label>
+                            {{ form.horario_preferencia }}
+                            <div class="text-danger small">{{ form.horario_preferencia.errors }}</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.password1.label }}</label>
+                            {{ form.password1 }}
+                            <div class="text-danger small">{{ form.password1.errors }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{{ form.password2.label }}</label>
+                            {{ form.password2 }}
+                            <div class="text-danger small">{{ form.password2.errors }}</div>
+                        </div>
+                    </div>
+
+                    <div class="form-check mt-4">
                         {{ form.acepta_condiciones }}
-                        <!--<input class="form-check-input" type="checkbox">-->
-
-                        <label class="form-check-label">
-                            Acepto el tratamiento de mis datos personales y documentos.
+                        <label class="form-check-label" for="id_acepta_condiciones">
+                            {{ form.acepta_condiciones.label }}
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#modalPoliticaDatos">Leer política de tratamiento de datos</a>
                         </label>
+                        <div class="text-danger small">{{ form.acepta_condiciones.errors }}</div>
                     </div>
 
-                    <button class="btn btn-success">
-                        Registrarse
-                    </button>
-
-                    <button class="btn btn-secondary">
-                        Cancelar
-                    </button>
-
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">Registrarse</button>
+                        <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
                 </form>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
 
+<!-- Modal Jurídico de Tratamiento de Datos (C-05) -->
+<div class="modal fade" id="modalPoliticaDatos" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Política de Privacidad y Tratamiento de Datos Personales</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <p>En conformidad con la normativa de protección de datos personales (Ley N° 19.628):</p>
+                <ul>
+                    <li><strong>Finalidad:</strong> Tus datos personales, disponibilidad, ubicación y certificaciones serán utilizados exclusivamente para coordinar actividades de voluntariado y validar competencias requeridas.</li>
+                    <li><strong>Seguridad y cifrado:</strong> Los documentos adjuntos se almacenan cifrados en reposo y las comunicaciones operan bajo HTTPS/TLS.</li>
+                    <li><strong>Acceso restringido:</strong> Solo tú, Secretaría (para validación documental) y el Coordinador/Administrador autorizado podrán consultar la información estrictamente necesaria.</li>
+                    <li><strong>Retención y eliminación:</strong> Los certificados se conservan mientras mantengan vigencia; puedes solicitar su reemplazo o eliminación una vez concluida la participación.</li>
+                    <li><strong>Auditoría:</strong> Todo acceso a documentación queda registrado para trazabilidad y resguardo de tus datos.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="btnAceptarPolitica" data-bs-dismiss="modal">Acepto las condiciones</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const chk = document.getElementById('id_acepta_condiciones');
+    const modalEl = document.getElementById('modalPoliticaDatos');
+    const modal = new bootstrap.Modal(modalEl);
+
+    chk.addEventListener('change', function () {
+        if (chk.checked) {
+            modal.show();
+        }
+    });
+
+    document.getElementById('btnAceptarPolitica').addEventListener('click', function () {
+        chk.checked = true;
+    });
+});
+</script>
 {% endblock %}

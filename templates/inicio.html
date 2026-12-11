@@ -1,21 +1,74 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
-<div class="card shadow-sm">
-
-    <div class="card-body">
-
-        <h1>
-            Sistema de Gestión de Voluntariado
-        </h1>
-
-        <p>
-            Bienvenido al sistema.
-        </p>
-
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-white shadow-sm border">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-danger mb-2">Coordinación de Emergencias</span>
+            <h1 class="display-6 fw-bold">Fundación Apoyo Comunitario</h1>
+            <p class="lead text-muted">
+                Plataforma centralizada para conectar a personas voluntarias certificadas con comunidades,
+                instituciones y familias que requieren apoyo oportuno ante emergencias y jornadas solidarias.
+            </p>
+            {% if not user.is_authenticated %}
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{% url 'registro' %}" class="btn btn-danger btn-lg">Quiero ser Voluntario</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg">Iniciar sesión</a>
+                </div>
+            {% endif %}
+        </div>
     </div>
-
 </div>
 
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-danger fw-bold">Nuestra Misión</h5>
+                <p class="card-text text-muted mb-0">
+                    Organizar y movilizar redes de voluntariado con habilidades verificadas, disponibilidad clara y
+                    trazabilidad en terreno, asegurando respuestas rápidas, seguras y pertinentes para cada comunidad.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-danger fw-bold">Nuestra Visión</h5>
+                <p class="card-text text-muted mb-0">
+                    Consolidarnos como un referente regional de coordinación comunitaria transparente, donde la tecnología
+                    respalde cada operativo desde la acreditación documental hasta el seguimiento efectivo en terreno.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold">1. Registro y Acreditación</h6>
+                <p class="small text-muted mb-0">Declaras tu comuna, días disponibles y adjuntas certificados cifrados validados por Secretaría.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold">2. Selección por Ranking</h6>
+                <p class="small text-muted mb-0">El coordinador encuentra candidatos óptimos según habilidad validada, disponibilidad y ubicación.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold">3. Confirmación y Asistencia</h6>
+                <p class="small text-muted mb-0">Confirmas tu participación dentro de 3 días y se registra la asistencia efectiva en terreno.</p>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

@@ -1,142 +1,92 @@
 {% extends 'base.html' %}
 
 {% block contenido %}
-
-<div class="row justify-content-center">
-
-    <div class="col-md-8">
-
+<div class="row g-4">
+    <div class="col-lg-5">
         <div class="card shadow-sm">
-
-            <div class="card-header bg-warning">
-                <h3 class="mb-0">
-                    Adjuntar Documentación de Respaldo
-                </h3>
+            <div class="card-header bg-warning-subtle">
+                <h5 class="mb-0">Adjuntar Documentación de Respaldo</h5>
             </div>
-
             <div class="card-body">
-
-                <div class="alert alert-info">
-                    Adjunte documentación únicamente para habilidades que requieran validación.
+                <div class="alert alert-info small">
+                    Los archivos se validan (PDF/JPG/PNG hasta 10 MB) y se almacenan cifrados.
                 </div>
-
-                <form method="post">
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
-
                     <div class="mb-3">
-                        <label class="form-label">
-                            Habilidad *
-                        </label>
-
+                        <label class="form-label">{{ form.habilidad.label }}</label>
                         {{ form.habilidad }}
-
+                        <div class="text-danger small">{{ form.habilidad.errors }}</div>
                     </div>
-
                     <div class="mb-3">
-                        <label class="form-label">
-                            Nombre del Documento *
-                        </label>
-                        {{ form.nombre_archivo }}
+                        <label class="form-label">{{ form.tipo_documento.label }}</label>
+                        {{ form.tipo_documento }}
+                        <div class="text-danger small">{{ form.tipo_documento.errors }}</div>
                     </div>
-
                     <div class="mb-3">
-                        <label class="form-label">
-                            Fecha de Vencimiento
-                        </label>
+                        <label class="form-label">{{ form.fecha_vencimiento.label }}</label>
                         {{ form.fecha_vencimiento }}
+                        <div class="text-danger small">{{ form.fecha_vencimiento.errors }}</div>
                     </div>
-
-                    <div class="mb-4">
-                        <label class="form-label">
-                            Documento de Respaldo *
-                        </label>
-
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.archivo.label }}</label>
+                        {{ form.archivo }}
+                        <div class="text-danger small">{{ form.archivo.errors }}</div>
                     </div>
-
-                    <button type="submit"
-                            class="btn btn-success">
-                        Subir Documento
-                    </button>
-
-                    <button class="btn btn-secondary">
-                        Cancelar
-                    </button>
-
+                    <button type="submit" class="btn btn-success">Subir Documento</button>
                 </form>
-
             </div>
-
         </div>
-
-        <div class="card shadow-sm mt-4">
-
-            <div class="card-header bg-light">
-                <h5 class="mb-0">
-                    Documentos Registrados
-                </h5>
-            </div>
-
-            <div class="card-body">
-
-                <table class="table table-bordered">
-
-                    <thead>
-
-                    <tr>
-                        <th>Habilidad</th>
-                        <th>Documento</th>
-                        <th>Estado</th>
-                        <th>Vencimiento</th>
-                    </tr>
-
-                    </thead>
-
-                    <tbody>
-
-
-                    {% for documento in documentos_registrados %}
-                    <tr>
-
-                        <td>
-                            {{ documento.voluntario_habilidad.habilidad }}
-                        </td>
-
-                        <td>
-                            {{ documento.nombre_archivo }}
-                        </td>
-
-                        <td>
-                            {{ documento.estado }}
-                        </td>
-
-                        <td>
-                            {{ documento.fecha_vencimiento }}
-                        </td>
-
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-
-                        <td colspan="4">
-                            No existen documentos registrados.
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
     </div>
 
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Mis Documentos Registrados</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Habilidad</th>
+                            <th>Archivo</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                            <th>Observación</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documentos_registrados %}
+                        <tr>
+                            <td>{{ doc.voluntario_habilidad.habilidad.nombre }}</td>
+                            <td>{{ doc.nombre_archivo }}</td>
+                            <td>{{ doc.fecha_vencimiento|date:"d/m/Y"|default:"Sin venc." }}</td>
+                            <td>
+                                {% if doc.estado == 'VALIDADO' %}
+                                    <span class="badge bg-success">Validado</span>
+                                {% elif doc.estado == 'RECHAZADO' %}
+                                    <span class="badge bg-danger">Rechazado</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ doc.observacion|default:"-" }}</td>
+                            <td>
+                                {% if doc.ruta_archivo_cifrado %}
+                                    <a href="{% url 'ver_documento' doc.id %}" target="_blank" class="btn btn-outline-primary btn-sm">Ver</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Aún no has cargado documentos.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
-
 {% endblock %}
