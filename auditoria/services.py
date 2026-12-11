@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, time
+from datetime import datetime, time, timezone as dt_timezone
 from django.conf import settings
 from django.utils import timezone
 from pymongo import MongoClient, DESCENDING, ASCENDING
@@ -128,8 +128,13 @@ def consultar_eventos(
         cursor = coleccion.find(filtro).sort('fecha', DESCENDING).limit(limite)
         eventos = []
         for doc in cursor:
-            doc['id'] = str(doc.pop('_id'))
-            eventos.append(doc)
+                doc['id'] = str(doc.pop('_id'))
+                fecha = doc.get('fecha')
+                if isinstance(fecha, datetime):
+                    if timezone.is_naive(fecha):
+                        fecha = timezone.make_aware(fecha, dt_timezone.utc)
+                    doc['fecha'] = timezone.localtime(fecha)
+                eventos.append(doc)
         return eventos, None
     except PyMongoError as exc:
         logger.error('Error al consultar MongoDB: %s', exc)
